@@ -7,18 +7,24 @@ import {
   coffee,
   deskmat,
   keyboard,
-  macbook,
   mouse,
-  phone as phoneBox,
+  phone,
+  PHONE_SCREEN_INSET_SVG,
   photobooth,
-  PHONE_SCREEN_INSET,
   rectPct,
   screenGlow,
   stickers,
+  type AngledRect,
+  type DeskRect,
   type StickerDef,
 } from "@/data/deskLayout";
 import { DeskAsset } from "@/components/desk/DeskAsset";
+import { LaptopWithStickers } from "@/components/desk/LaptopWithStickers";
 import { PhoneMusicScreen } from "@/components/desk/PhoneMusicScreen";
+
+function pickBox(a: AngledRect): DeskRect {
+  return { x: a.x, y: a.y, w: a.w, h: a.h };
+}
 
 export function TopDownDeskScene() {
   const [activeSticker, setActiveSticker] = useState<StickerDef | null>(null);
@@ -90,10 +96,11 @@ export function TopDownDeskScene() {
 
   const phoneScreenStyle = useMemo(
     () => ({
-      left: `${PHONE_SCREEN_INSET.leftPct}%`,
-      top: `${PHONE_SCREEN_INSET.topPct}%`,
-      width: `${PHONE_SCREEN_INSET.widthPct}%`,
-      height: `${PHONE_SCREEN_INSET.heightPct}%`,
+      left: `${PHONE_SCREEN_INSET_SVG.leftPct}%`,
+      top: `${PHONE_SCREEN_INSET_SVG.topPct}%`,
+      width: `${PHONE_SCREEN_INSET_SVG.widthPct}%`,
+      height: `${PHONE_SCREEN_INSET_SVG.heightPct}%`,
+      borderRadius: "13.5%",
     }),
     [],
   );
@@ -101,6 +108,14 @@ export function TopDownDeskScene() {
   const spotifyEmbedUrl =
     process.env.NEXT_PUBLIC_SPOTIFY_EMBED_URL ??
     "https://open.spotify.com/embed/playlist/37i9dQZF1DX4dyzvuaRJ0n?utm_source=generator&theme=0";
+
+  const phoneStyle = {
+    position: "absolute" as const,
+    zIndex: 60,
+    ...rectPct(pickBox(phone)),
+    transform: phone.rotateDeg ? `rotate(${phone.rotateDeg}deg)` : undefined,
+    transformOrigin: phone.transformOrigin ?? "50% 50%",
+  };
 
   return (
     <>
@@ -118,7 +133,7 @@ export function TopDownDeskScene() {
         </nav>
       </header>
 
-      <section className="mx-auto flex w-full max-w-[1440px] px-2 pt-16 pb-6">
+      <section className="mx-auto flex w-full max-w-[1440px] overflow-x-visible overflow-y-visible px-2 pt-16 pb-6">
         <div className="relative aspect-[1440/1024] w-full overflow-visible rounded-xl border border-white/10 bg-[#0b0d13]">
           <DeskAsset box={deskmat} z={10} src="/assets/deskmat.svg" alt="Desk mat" priority />
 
@@ -128,37 +143,24 @@ export function TopDownDeskScene() {
 
           <DeskAsset box={screenGlow} z={14} src="/assets/screen-glow.svg" alt="Ambient screen glow" />
 
-          <DeskAsset
-            box={macbook}
-            z={20}
-            src="/assets/macbook pro-longercable.svg"
-            alt="MacBook Pro"
-            priority
+          <LaptopWithStickers
+            stickers={stickers}
+            onStickerHoverStart={handleHover}
+            onStickerHoverEnd={handleHoverEnd}
+            onStickerClick={(s) => {
+              setActiveSticker(s);
+              handlePulse();
+            }}
           />
 
-          {stickers.map((s) => (
-            <DeskAsset
-              key={s.id}
-              box={s.box}
-              z={32}
-              src={s.src}
-              alt={s.label}
-              ariaLabel={`${s.label} sticker`}
-              onHoverStart={() => handleHover(s.glow)}
-              onHoverEnd={handleHoverEnd}
-              onClick={() => {
-                setActiveSticker(s);
-                handlePulse();
-              }}
-            />
-          ))}
-
           <DeskAsset
-            box={coffee}
+            box={pickBox(coffee)}
             z={40}
             src="/assets/coffee.svg"
             alt="Coffee cup"
             ariaLabel="Coffee cup"
+            rotateDeg={coffee.rotateDeg}
+            transformOrigin={coffee.transformOrigin}
             onHoverStart={() => handleHover("rgba(255, 210, 170, 0.22)")}
             onHoverEnd={handleHoverEnd}
             onClick={() => {
@@ -187,7 +189,7 @@ export function TopDownDeskScene() {
             onHoverEnd={handleHoverEnd}
           />
 
-          <div style={{ position: "absolute", zIndex: 60, ...rectPct(phoneBox) }}>
+          <div style={phoneStyle}>
             <div className="relative h-full w-full">
               <Image
                 src="/assets/phone.svg"
@@ -199,7 +201,7 @@ export function TopDownDeskScene() {
                 draggable={false}
               />
               <div
-                className="pointer-events-auto absolute z-[1] overflow-hidden rounded-[1.65rem] bg-black shadow-inner shadow-black/60 ring-1 ring-white/10"
+                className="pointer-events-auto absolute z-[1] overflow-hidden bg-[#1a1a1a] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
                 style={phoneScreenStyle}
               >
                 <PhoneMusicScreen embedUrl={spotifyEmbedUrl} />
@@ -208,11 +210,13 @@ export function TopDownDeskScene() {
           </div>
 
           <DeskAsset
-            box={photobooth}
+            box={pickBox(photobooth)}
             z={62}
             src="/assets/photobooth.svg"
             alt="Photo booth strip"
             ariaLabel="Open personal photo gallery"
+            rotateDeg={photobooth.rotateDeg}
+            transformOrigin={photobooth.transformOrigin}
             onHoverStart={() => handleHover("rgba(255, 246, 206, 0.22)")}
             onHoverEnd={handleHoverEnd}
             onClick={() => {

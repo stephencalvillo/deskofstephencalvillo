@@ -13,10 +13,14 @@ type DeskAssetProps = {
   onHoverStart?: () => void;
   onHoverEnd?: () => void;
   ariaLabel?: string;
+  rotateDeg?: number;
+  transformOrigin?: string;
+  /** Default subtle hover scale paired with `[data-desk-lift]` shadow. */
+  hoverScaleClass?: string;
 };
 
 const interactiveShell =
-  "origin-center outline-none transition-transform duration-200 ease-out will-change-transform hover:z-[80] hover:scale-[1.05] hover:shadow-[0_0_28px_rgba(255,255,255,0.14)] focus-visible:z-[80] focus-visible:ring-2 focus-visible:ring-white/55";
+  "outline-none transition-transform duration-200 ease-out will-change-transform hover:z-[80] focus-visible:z-[80] focus-visible:ring-2 focus-visible:ring-white/35";
 
 export function DeskAsset({
   box,
@@ -28,8 +32,18 @@ export function DeskAsset({
   onHoverStart,
   onHoverEnd,
   ariaLabel,
+  rotateDeg = 0,
+  transformOrigin = "50% 50%",
+  hoverScaleClass = "hover:scale-[1.02]",
 }: DeskAssetProps) {
-  const position = { ...rectPct(box), zIndex: z, position: "absolute" as const };
+  const position = {
+    ...rectPct(box),
+    zIndex: z,
+    position: "absolute" as const,
+    transform: rotateDeg ? `rotate(${rotateDeg}deg)` : undefined,
+    transformOrigin,
+  };
+
   const inner = (
     <div className="pointer-events-none relative h-full w-full">
       <Image
@@ -57,8 +71,9 @@ export function DeskAsset({
   return (
     <button
       type="button"
+      data-desk-lift
       aria-label={ariaLabel ?? alt}
-      className={`absolute cursor-pointer select-none ${interactiveShell}`}
+      className={`absolute cursor-pointer select-none ${interactiveShell} ${hoverScaleClass}`}
       style={position}
       onClick={onClick}
       onMouseEnter={onHoverStart}

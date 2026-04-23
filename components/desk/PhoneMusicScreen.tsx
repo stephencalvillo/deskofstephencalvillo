@@ -13,46 +13,45 @@ type Props = {
 };
 
 /**
- * In-phone music surface inspired by Figma `music-player` (14:4757):
- * gradient shell, large album disc, track meta + progress chrome, Spotify embed for playback.
+ * Figma-inspired `music-player` (14:4757), constrained to the phone glass area — fills width/height.
  */
 export function PhoneMusicScreen({ embedUrl }: Props) {
   return (
     <div
-      className={`${instrument.className} flex h-full w-full flex-col bg-gradient-to-b from-[#666666] to-black`}
+      className={`${instrument.className} flex h-full min-h-0 w-full flex-col overflow-hidden bg-gradient-to-b from-[#666666] to-black`}
     >
-      <div className="flex shrink-0 flex-col items-center pt-[8%] pb-1">
+      <div className="flex shrink-0 flex-col items-center pt-[5%] pb-1">
         <div
-          className="aspect-square w-[58%] max-w-[200px] shrink-0 rounded-full bg-[#d9d9d9] shadow-[0px_14px_34px_rgba(0,0,0,0.25)] motion-reduce:animate-none animate-spin [animation-duration:10s]"
+          className="aspect-square w-[42%] max-w-[120px] shrink-0 rounded-full bg-[#d9d9d9] shadow-[0px_10px_24px_rgba(0,0,0,0.28)] motion-reduce:animate-none animate-spin [animation-duration:10s]"
           aria-hidden
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 bg-gradient-to-b from-[#202020] to-black px-[5%] pb-[5%] pt-2 shadow-[0px_-6px_14px_rgba(0,0,0,0.1)]">
-        <div className="flex flex-col gap-1 leading-normal">
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 bg-gradient-to-b from-[#202020] to-black px-[4%] pb-[3%] pt-1.5 shadow-[0px_-6px_14px_rgba(0,0,0,0.1)]">
+        <div className="flex shrink-0 flex-col gap-0.5 leading-tight">
           <p
-            className="text-[clamp(11px,3.2vw,18px)] font-semibold text-white"
+            className="truncate text-[clamp(9px,2.8vw,14px)] font-semibold text-white"
             style={{ fontVariationSettings: "'wdth' 100" }}
           >
             Song name
           </p>
           <p
-            className="text-[clamp(9px,2.6vw,14px)] font-medium text-white/80"
+            className="truncate text-[clamp(8px,2.2vw,11px)] font-medium text-white/75"
             style={{ fontVariationSettings: "'wdth' 100" }}
           >
             Artist
           </p>
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex shrink-0 flex-col gap-0.5">
           <div className="flex w-full items-center">
-            <div className="h-[5px] w-[19px] shrink-0 bg-white" />
-            <div className="flex h-[20px] w-[5px] shrink-0 rotate-180 items-center justify-center">
-              <div className="h-[20px] w-[5px] bg-gradient-to-t from-white to-[#999999] shadow-[0px_4px_2px_rgba(0,0,0,0.25)] ring-[0.5px] ring-black/50" />
+            <div className="h-[4px] w-[14px] shrink-0 bg-white" />
+            <div className="flex h-[16px] w-[4px] shrink-0 rotate-180 items-center justify-center">
+              <div className="h-[16px] w-[4px] bg-gradient-to-t from-white to-[#999999] shadow-[0px_3px_2px_rgba(0,0,0,0.25)] ring-[0.5px] ring-black/50" />
             </div>
-            <div className="h-[5px] min-w-0 flex-1 bg-white/50" />
+            <div className="h-[4px] min-w-0 flex-1 bg-white/50" />
           </div>
-          <div className="flex items-center justify-between text-[clamp(8px,2.2vw,12px)] font-medium text-white/80">
+          <div className="flex items-center justify-between text-[clamp(7px,2vw,10px)] font-medium text-white/70">
             <span style={{ fontVariationSettings: "'wdth' 100" }}>0:07</span>
             <span className="text-right" style={{ fontVariationSettings: "'wdth' 100" }}>
               -4:59
@@ -60,7 +59,7 @@ export function PhoneMusicScreen({ embedUrl }: Props) {
           </div>
         </div>
 
-        <div className="relative min-h-[120px] flex-1 overflow-hidden rounded-xl bg-black">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black">
           <iframe
             title="Spotify"
             src={embedUrl}
@@ -71,14 +70,14 @@ export function PhoneMusicScreen({ embedUrl }: Props) {
         </div>
 
         <div
-          className="pointer-events-none flex items-center justify-center gap-8 pb-1 pt-1 opacity-90"
+          className="pointer-events-none flex shrink-0 items-center justify-center gap-6 pb-0.5 pt-0.5 opacity-85"
           aria-hidden
         >
-          <SkipBackIcon className="h-8 w-8 text-white" />
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1DB954] shadow-lg shadow-black/40">
-            <PlayIcon className="ml-0.5 h-6 w-6 text-black" />
+          <SkipBackIcon className="h-6 w-6 text-white" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1DB954] shadow-md shadow-black/40">
+            <PlayIcon className="ml-0.5 h-5 w-5 text-black" />
           </div>
-          <SkipForwardIcon className="h-8 w-8 text-white" />
+          <SkipForwardIcon className="h-6 w-6 text-white" />
         </div>
       </div>
     </div>

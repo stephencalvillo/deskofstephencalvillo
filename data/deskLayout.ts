@@ -12,23 +12,34 @@ export function rectPct(r: DeskRect) {
   } as const;
 }
 
-/** Insets for Spotify + Figma UI inside the phone chrome (`screen-here` in Figma). */
-export const PHONE_SCREEN_INSET = {
-  leftPct: (6 / 283.6634903252125) * 100,
-  topPct: (6 / 427.9132712185383) * 100,
-  widthPct: (268.9665520489216 / 283.6634903252125) * 100,
-  heightPct: (413.2163329422474 / 427.9132712185383) * 100,
+/**
+ * `phone.svg` viewBox `0 0 192 393` — display glass (`clip6` rect) for mounting UI.
+ * Percents are relative to the phone asset box (same aspect as viewBox).
+ */
+export const PHONE_SCREEN_INSET_SVG = {
+  leftPct: (7.5 / 192) * 100,
+  topPct: (6 / 393) * 100,
+  widthPct: (176.5 / 192) * 100,
+  heightPct: (380.5 / 393) * 100,
 } as const;
+
+/** Optional rotation (deg) for angled desk props; positive = clockwise in CSS. */
+export type AngledRect = DeskRect & { rotateDeg?: number; transformOrigin?: string };
 
 export const deskmat: DeskRect = { x: 10, y: 144, w: 1420, h: 870 };
 export const screenGlow: DeskRect = { x: 0, y: 0, w: 1440, h: 354 };
 export const macbook: DeskRect = { x: 322, y: -21, w: 975.7095336914062, h: 606.6487426757812 };
-export const coffee: DeskRect = {
-  x: 296.4306640625,
-  y: 388.8828125,
-  w: 453.28070448132894,
-  h: 460.06787731259783,
+
+/** Nudged so more of the cup reads “off-frame” top-left; tune in this file. */
+export const coffee: AngledRect = {
+  x: 220,
+  y: 340,
+  w: 480,
+  h: 480,
+  rotateDeg: -18,
+  transformOrigin: "30% 85%",
 };
+
 export const keyboard: DeskRect = { x: 238, y: 659, w: 963.125, h: 262.5 };
 export const mouse: DeskRect = {
   x: 1262.380859375,
@@ -36,23 +47,32 @@ export const mouse: DeskRect = {
   w: 166.5455985115841,
   h: 298.00991651345976,
 };
-export const phone: DeskRect = {
-  x: 43.58647537231445,
-  y: 507,
-  w: 283.6634903252125,
-  h: 427.9132712185383,
+
+/** Shifted / rotated so it reads diagonal and clipped bottom-left like the reference. */
+export const phone: AngledRect = {
+  x: 8,
+  y: 498,
+  w: 300,
+  h: 452,
+  rotateDeg: 22,
+  transformOrigin: "55% 75%",
 };
-export const photobooth: DeskRect = {
-  x: 1315,
-  y: 197.43359375,
-  w: 169.8884927481413,
-  h: 317.024348936975,
+
+/** Peeks off the right edge; tune x/w/rotate in this file. */
+export const photobooth: AngledRect = {
+  x: 1290,
+  y: 175,
+  w: 200,
+  h: 360,
+  rotateDeg: 14,
+  transformOrigin: "20% 50%",
 };
 
 export type StickerDef = {
   id: string;
   label: string;
   src: string;
+  /** Absolute frame coordinates (same as Figma) — rendered relative to `macbook` in `LaptopWithStickers`. */
   box: DeskRect;
   glow: string;
   body: string;
@@ -124,3 +144,19 @@ export const stickers: StickerDef[] = [
     body: "End-to-end product experiences and systems thinking at scale.",
   },
 ];
+
+/** Convert absolute frame rect to percentages inside `parent` (e.g. MacBook lid). */
+export function rectRelativePct(absolute: DeskRect, parent: DeskRect) {
+  const rel = {
+    left: absolute.x - parent.x,
+    top: absolute.y - parent.y,
+    width: absolute.w,
+    height: absolute.h,
+  };
+  return {
+    left: `${(rel.left / parent.w) * 100}%`,
+    top: `${(rel.top / parent.h) * 100}%`,
+    width: `${(rel.width / parent.w) * 100}%`,
+    height: `${(rel.height / parent.h) * 100}%`,
+  } as const;
+}
